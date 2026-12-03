@@ -1,0 +1,32 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# --- Secrets & local configuration (never commit real keys) ---
+.env
+.env.*
+!.env.example
+.rag-index.json
+
+# --- Frontend (Node / Vite / TanStack Start) ---
+node_modules/
+dist/
+dist-ssr/
+.output/
+.vinxi/
+.nitro/
+.tanstack/
+.wrangler/
+.dev.vars
+*.local
+*.log
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

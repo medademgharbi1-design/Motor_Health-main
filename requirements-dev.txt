@@ -1,0 +1,4 @@
+-r ml_pipeline/requirements.txt
+-r backend/requirements.txt
+pytest>=8,<9
+httpx>=0.27,<1

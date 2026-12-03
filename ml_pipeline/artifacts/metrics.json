@@ -1,0 +1,631 @@
+{
+  "generated_at": "2026-12-01T22:08:10+00:00",
+  "pipeline_version": "2.0.0",
+  "quick_run": false,
+  "data": {
+    "file": "data/raw/mesures_capteurs.csv",
+    "sha256": "b8e04b88db37f83b2d980423ab8cf2de91c4fd114a458570cdde54913fb855c5",
+    "rows": 100560,
+    "rows_per_class": {
+      "sain": 10940,
+      "usure_roulements": 31390,
+      "surchauffe": 22420,
+      "desequilibre": 19980,
+      "surcharge": 15830
+    },
+    "rows_per_phase": {
+      "regime": 96815,
+      "demarrage": 3745
+    },
+    "duration_s_per_class": {
+      "sain": 21.88,
+      "usure_roulements": 62.78,
+      "surchauffe": 44.84,
+      "desequilibre": 39.96,
+      "surcharge": 31.66
+    }
+  },
+  "protocol": {
+    "test_fraction": 0.2,
+    "cv_folds": 5,
+    "purge_samples": 500,
+    "cv_scoring": "macro-F1 on steady-state (regime) rows of each validation block",
+    "noise_augmentation": {
+      "level_fraction_of_std": 0.05,
+      "noisy_copies": 1
+    },
+    "features": [
+      "phase_regime",
+      "courant_A",
+      "puissance_W",
+      "vitesse_encodeur_brute_RPM",
+      "vitesse_encodeur_filtree_RPM",
+      "temperature_mesuree_C",
+      "temperature_filtree_C",
+      "ax_g",
+      "ay_g",
+      "az_dynamique_g",
+      "vibration_rms_g",
+      "vib_horizontal_g",
+      "vib_vector_g",
+      "power_per_rpm"
+    ],
+    "engineered_features": {
+      "phase_regime": "1 in steady state (regime), 0 during start-up (demarrage)",
+      "vib_horizontal_g": "radial vibration magnitude sqrt(ax^2 + ay^2): ax and ay are in quadrature, so this is the instantaneous amplitude of the rotating vibration vector",
+      "vib_vector_g": "total dynamic vibration magnitude sqrt(ax^2 + ay^2 + az_dyn^2)",
+      "power_per_rpm": "electrical power / filtered speed: a load-torque proxy (P = T.w)"
+    },
+    "excluded_columns": {
+      "temps_s": "elapsed time since the start of the recording: it locates the row inside a trial, it says nothing about the motor condition (leakage)",
+      "counts": "cumulative encoder counter: it grows with time, so it encodes the recording length (leakage)",
+      "position_deg": "cumulative shaft angle: it grows with time (leakage)",
+      "couple_charge_Nm": "constant (0 N.m) in every recording: no information to learn from",
+      "tension_V": "constant (12 V) in every recording: no information to learn from",
+      "az_g": "redundant: az_g = az_dynamique_g + 1 g"
+    }
+  },
+  "cross_validation": {
+    "candidates": [
+      {
+        "name": "logistic_regression(C=0.1)",
+        "family": "logistic_regression",
+        "params": {
+          "C": 0.1
+        },
+        "complexity": 0,
+        "val_macro_f1_mean": 0.9550815781120399,
+        "val_macro_f1_std": 0.0894796955603437,
+        "val_macro_f1_per_fold": [
+          0.77612,
+          0.99964,
+          1.0,
+          1.0,
+          0.99964
+        ],
+        "val_accuracy_mean": 0.9655933203061814,
+        "train_macro_f1_mean": 0.9905149797616399,
+        "generalization_gap": 0.03543340164960007,
+        "fit_seconds": 10.4
+      },
+      {
+        "name": "logistic_regression(C=1.0)",
+        "family": "logistic_regression",
+        "params": {
+          "C": 1.0
+        },
+        "complexity": 0,
+        "val_macro_f1_mean": 0.9595689834032678,
+        "val_macro_f1_std": 0.0799242049219103,
+        "val_macro_f1_per_fold": [
+          0.79972,
+          0.99911,
+          0.99991,
+          1.0,
+          0.99911
+        ],
+        "val_accuracy_mean": 0.9689548554384437,
+        "train_macro_f1_mean": 0.9921052231957832,
+        "generalization_gap": 0.03253623979251541,
+        "fit_seconds": 15.0
+      },
+      {
+        "name": "logistic_regression(C=10.0)",
+        "family": "logistic_regression",
+        "params": {
+          "C": 10.0
+        },
+        "complexity": 0,
+        "val_macro_f1_mean": 0.9610476956788128,
+        "val_macro_f1_std": 0.07692214836612671,
+        "val_macro_f1_per_fold": [
+          0.80721,
+          0.99902,
+          0.99991,
+          1.0,
+          0.99911
+        ],
+        "val_accuracy_mean": 0.9701068793861346,
+        "train_macro_f1_mean": 0.992280628115463,
+        "generalization_gap": 0.031232932436650263,
+        "fit_seconds": 27.5
+      },
+      {
+        "name": "random_forest(min_samples_leaf=10, n_estimators=150)",
+        "family": "random_forest",
+        "params": {
+          "min_samples_leaf": 10,
+          "n_estimators": 150
+        },
+        "complexity": 1,
+        "val_macro_f1_mean": 0.962063680396759,
+        "val_macro_f1_std": 0.07502427885755357,
+        "val_macro_f1_per_fold": [
+          0.81202,
+          0.9992,
+          1.0,
+          1.0,
+          0.99911
+        ],
+        "val_accuracy_mean": 0.9709050507689737,
+        "train_macro_f1_mean": 0.9990393606951098,
+        "generalization_gap": 0.036975680298350744,
+        "fit_seconds": 41.6
+      },
+      {
+        "name": "random_forest(min_samples_leaf=50, n_estimators=150)",
+        "family": "random_forest",
+        "params": {
+          "min_samples_leaf": 50,
+          "n_estimators": 150
+        },
+        "complexity": 1,
+        "val_macro_f1_mean": 0.962088311341023,
+        "val_macro_f1_std": 0.07493035725348393,
+        "val_macro_f1_per_fold": [
+          0.81223,
+          0.99911,
+          1.0,
+          1.0,
+          0.99911
+        ],
+        "val_accuracy_mean": 0.9709259866774985,
+        "train_macro_f1_mean": 0.9962910440107026,
+        "generalization_gap": 0.03420273266967955,
+        "fit_seconds": 35.4
+      },
+      {
+        "name": "random_forest(min_samples_leaf=200, n_estimators=150)",
+        "family": "random_forest",
+        "params": {
+          "min_samples_leaf": 200,
+          "n_estimators": 150
+        },
+        "complexity": 1,
+        "val_macro_f1_mean": 0.9617543320102501,
+        "val_macro_f1_std": 0.07550898899566094,
+        "val_macro_f1_per_fold": [
+          0.81074,
+          0.99893,
+          1.0,
+          1.0,
+          0.99911
+        ],
+        "val_accuracy_mean": 0.9706639840959662,
+        "train_macro_f1_mean": 0.9939918210647056,
+        "generalization_gap": 0.03223748905445556,
+        "fit_seconds": 33.9
+      },
+      {
+        "name": "hist_gradient_boosting(max_leaf_nodes=7, l2_regularization=5.0)",
+        "family": "hist_gradient_boosting",
+        "params": {
+          "max_leaf_nodes": 7,
+          "l2_regularization": 5.0
+        },
+        "complexity": 2,
+        "val_macro_f1_mean": 0.9458531323282842,
+        "val_macro_f1_std": 0.10690889580432254,
+        "val_macro_f1_per_fold": [
+          0.73205,
+          0.99722,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "val_accuracy_mean": 0.9593558587791922,
+        "train_macro_f1_mean": 0.9981743340805295,
+        "generalization_gap": 0.052321201752245305,
+        "fit_seconds": 32.8
+      },
+      {
+        "name": "hist_gradient_boosting(max_leaf_nodes=15, l2_regularization=1.0)",
+        "family": "hist_gradient_boosting",
+        "params": {
+          "max_leaf_nodes": 15,
+          "l2_regularization": 1.0
+        },
+        "complexity": 2,
+        "val_macro_f1_mean": 0.9451453996554375,
+        "val_macro_f1_std": 0.10657771000049784,
+        "val_macro_f1_per_fold": [
+          0.73205,
+          0.99368,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "val_accuracy_mean": 0.9588555701511376,
+        "train_macro_f1_mean": 0.9988754117368984,
+        "generalization_gap": 0.05373001208146089,
+        "fit_seconds": 38.0
+      }
+    ],
+    "selected": {
+      "name": "random_forest(min_samples_leaf=50, n_estimators=150)",
+      "family": "random_forest",
+      "params": {
+        "min_samples_leaf": 50,
+        "n_estimators": 150
+      },
+      "complexity": 1,
+      "val_macro_f1_mean": 0.962088311341023,
+      "val_macro_f1_std": 0.07493035725348393,
+      "val_macro_f1_per_fold": [
+        0.81223,
+        0.99911,
+        1.0,
+        1.0,
+        0.99911
+      ],
+      "val_accuracy_mean": 0.9709259866774985,
+      "train_macro_f1_mean": 0.9962910440107026,
+      "generalization_gap": 0.03420273266967955,
+      "fit_seconds": 35.4
+    }
+  },
+  "out_of_fold_selected": {
+    "steady_state": {
+      "n_rows": 74203,
+      "accuracy": 0.9767260083824104,
+      "balanced_accuracy": 0.9790078399434657,
+      "macro_f1": 0.9684083230296239,
+      "log_loss": 0.07037946278419614,
+      "per_class": {
+        "sain": {
+          "precision": 0.8142546245919478,
+          "recall": 0.9973343995735039,
+          "f1-score": 0.8965434613310969,
+          "support": 7503.0
+        },
+        "usure_roulements": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 23863.0
+        },
+        "surchauffe": {
+          "precision": 0.9986666666666667,
+          "recall": 0.8977048001438246,
+          "f1-score": 0.9454981538170227,
+          "support": 16687.0
+        },
+        "desequilibre": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 14735.0
+        },
+        "surcharge": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 11415.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          7483,
+          0,
+          20,
+          0,
+          0
+        ],
+        [
+          0,
+          23863,
+          0,
+          0,
+          0
+        ],
+        [
+          1707,
+          0,
+          14980,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          14735,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          11415
+        ]
+      ]
+    },
+    "start_up": {
+      "n_rows": 3745,
+      "accuracy": 0.5636849132176235,
+      "balanced_accuracy": 0.5636849132176235,
+      "macro_f1": 0.5050813460472681,
+      "per_class": {
+        "sain": {
+          "precision": 0.5006075334143378,
+          "recall": 0.5500667556742324,
+          "f1-score": 0.5241730279898219,
+          "support": 749.0
+        },
+        "usure_roulements": {
+          "precision": 0.6176808266360505,
+          "recall": 0.7182910547396528,
+          "f1-score": 0.6641975308641975,
+          "support": 749.0
+        },
+        "surchauffe": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 749.0
+        },
+        "desequilibre": {
+          "precision": 1.0,
+          "recall": 0.5500667556742324,
+          "f1-score": 0.7097329888027563,
+          "support": 749.0
+        },
+        "surcharge": {
+          "precision": 0.45698596705308114,
+          "recall": 1.0,
+          "f1-score": 0.6273031825795645,
+          "support": 749.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          412,
+          91,
+          0,
+          0,
+          246
+        ],
+        [
+          0,
+          538,
+          0,
+          0,
+          211
+        ],
+        [
+          411,
+          92,
+          0,
+          0,
+          246
+        ],
+        [
+          0,
+          150,
+          0,
+          412,
+          187
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          749
+        ]
+      ]
+    }
+  },
+  "test": {
+    "n_rows": 20112,
+    "accuracy": 1.0,
+    "balanced_accuracy": 1.0,
+    "macro_f1": 1.0,
+    "log_loss": 0.0022528810467236675,
+    "per_class": {
+      "sain": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2188.0
+      },
+      "usure_roulements": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 6278.0
+      },
+      "surchauffe": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 4484.0
+      },
+      "desequilibre": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 3996.0
+      },
+      "surcharge": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 3166.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        2188,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        6278,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        4484,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3996,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3166
+      ]
+    ],
+    "window_vote": {
+      "window_samples": 500,
+      "n_windows": 37,
+      "accuracy": 1.0
+    }
+  },
+  "noise_robustness": {
+    "levels_fraction_of_std": [
+      0.0,
+      0.05,
+      0.1,
+      0.2,
+      0.3
+    ],
+    "with_noise_augmentation": [
+      1.0,
+      0.9992541766109785,
+      0.9958233890214797,
+      0.9699681782020684,
+      0.9118436754176611
+    ],
+    "without_noise_augmentation": [
+      1.0,
+      0.9649960222752586,
+      0.9476431980906921,
+      0.9046837708830548,
+      0.8528241845664281
+    ]
+  },
+  "permutation_importance": {
+    "by_sensor_group": {
+      "electrical (current, power, power/speed)": {
+        "mean": 0.3124379369760855,
+        "std": 0.0015174175546794233
+      },
+      "speed (encoder)": {
+        "mean": 5.441065256519551e-05,
+        "std": 2.7205326282597753e-05
+      },
+      "thermal (temperatures)": {
+        "mean": 0.20090138250742262,
+        "std": 0.003409513918075756
+      },
+      "vibration (accelerometer)": {
+        "mean": 0.330034731417325,
+        "std": 0.0014493627899656086
+      },
+      "operating phase": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "by_feature": {
+      "phase_regime": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "courant_A": {
+        "mean": 4.081117558869529e-05,
+        "std": 5.441622844104105e-05
+      },
+      "puissance_W": {
+        "mean": 1.3602663141298877e-05,
+        "std": 2.7205326282597753e-05
+      },
+      "vitesse_encodeur_brute_RPM": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "vitesse_encodeur_filtree_RPM": {
+        "mean": 2.7205326282597753e-05,
+        "std": 3.33195838391464e-05
+      },
+      "temperature_mesuree_C": {
+        "mean": 0.002939406164449698,
+        "std": 0.00037621135416485586
+      },
+      "temperature_filtree_C": {
+        "mean": 0.1778064311902083,
+        "std": 0.0024905014795927947
+      },
+      "ax_g": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "ay_g": {
+        "mean": 4.080798942389663e-05,
+        "std": 3.33195838391464e-05
+      },
+      "az_dynamique_g": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "vibration_rms_g": {
+        "mean": 0.0005401127112129922,
+        "std": 0.00018509486605234067
+      },
+      "vib_horizontal_g": {
+        "mean": 2.7749899115647737e-05,
+        "std": 3.3997452115109755e-05
+      },
+      "vib_vector_g": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "power_per_rpm": {
+        "mean": 4.080798942389663e-05,
+        "std": 3.33195838391464e-05
+      }
+    }
+  },
+  "leakage_audit": {
+    "majority_class_baseline": 0.31215194908512334,
+    "clock_and_counters_only_random_split_accuracy": 0.5157617342879872,
+    "counter_reset_test": [
+      {
+        "model": "gradient boosting on all 17 raw columns (original approach)",
+        "accuracy_as_recorded": 1.0,
+        "accuracy_counters_reset": 0.9901054097056484
+      },
+      {
+        "model": "this project (sensor physics only)",
+        "accuracy_as_recorded": 1.0,
+        "accuracy_counters_reset": 1.0
+      }
+    ]
+  },
+  "summary": {
+    "selected_model": "random_forest(min_samples_leaf=50, n_estimators=150)",
+    "cv_macro_f1_mean": 0.962088311341023,
+    "cv_macro_f1_std": 0.07493035725348393,
+    "test_accuracy": 1.0,
+    "test_macro_f1": 1.0,
+    "test_window_1s_accuracy": 1.0,
+    "test_accuracy_with_10pct_noise": 0.9958233890214797
+  }
+}
